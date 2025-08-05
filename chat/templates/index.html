@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Chat</title>
+</head>
+<body>
+    <h1>Simple WebSocket Chat</h1>
+
+    <!-- İstifadəçi adı üçün input -->
+    <input id="usernameInput" type="text" placeholder="Adınızı yazın...">
+    <br><br>
+
+    <!-- Mesaj göndərmək üçün input -->
+    <input id="messageInput" type="text" placeholder="Mesaj yaz...">
+    <button onclick="sendMessage()">Göndər</button>
+
+    <ul id="messages"></ul>
+
+    <script>
+        const socket = new WebSocket('ws://' + window.location.host + '/ws/chat/');
+
+        socket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const messages = document.getElementById('messages');
+            const li = document.createElement('li');
+            li.innerText = data.message;
+            messages.appendChild(li);
+        };
+
+        function sendMessage() {
+            const username = document.getElementById("usernameInput").value.trim() || "Anonim";
+            const input = document.getElementById("messageInput");
+            const message = input.value.trim();
+            
+            if (!message) return; // boş mesaj göndərilməsin
+
+            // mesajın əvvəlində istifadəçi adını əlavə edirik
+            const fullMessage = `${username}: ${message}`;
+
+            socket.send(JSON.stringify({ "message": fullMessage }));
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
